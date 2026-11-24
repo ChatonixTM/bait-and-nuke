@@ -61,12 +61,13 @@ const t = (name, ok, detail) => {
 
   /* KNOWN ANSWER: 16 — 13 megas plus Cramorant's three forms. Not ">0", which
      would pass on a single surviving link after the other 15 were lost. */
-  t('16 species carry a bonus move', linked.length === 16, linked.length + ' found');
+  /* Nov 24 2026 sync (v80): +6 megas with a bonus move (beedrill, houndoom, sableye, clefable, staraptor, chandelure), so 19 megas + Cramorant's 3 forms = 22. Counted off the file, both lists printed in the v80 commit. */
+  t('22 species carry a bonus move', linked.length === 22, linked.length + ' found');
 
   /* KNOWN ANSWER: 13. The authoritative upstream flag, kept as a PROPERTY so
      nothing here has to match on the _PLUS suffix — this house's most-repeated
      defect is matching a mention instead of reading a property. */
-  t('13 moves flagged isMegaMove', flagged.length === 13, flagged.length + ' found');
+  t('19 moves flagged isMegaMove', flagged.length === 19, flagged.length + ' found');
 
   /* THE AUG 19 BUG ITSELF: every _PLUS definition was present and NONE was
      reachable. A bonus move pointing at a move that does not exist is the same
@@ -565,7 +566,7 @@ const t = (name, ok, detail) => {
       return (html.match(/<div class="nm-kit">([\s\S]*?)<\/div>/) || [, ''])[1]
         .replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
     };
-    return { withBonus: one('skarmory_mega'), megaNoBonus: one('sableye_mega'),
+    return { withBonus: one('skarmory_mega'), megaNoBonus: one('gengar_mega'),
              plain: one('skarmory') };
   });
   t('a mega with a bonus move shows it on the board card',
@@ -613,10 +614,10 @@ const t = (name, ok, detail) => {
                offTurns: off.turns, onTurns: on.turns, offIdx: off.idx, onIdx: on.idx };
     };
     return { skarm: one('skarmory_mega'), falinks: one('falinks_mega'),
-             raichu: one('raichu_mega_x'), sableye: one('sableye_mega'), plain: one('skarmory') };
+             raichu: one('raichu_mega_x'), sableye: one('gengar_mega'), plain: one('skarmory') };
   });
   t('Skarmory Mega: the granted move IS the cheapest, and pressure now sees it',
-    press.skarm && press.skarm.off === 50 && press.skarm.on === 35,
+    press.skarm && press.skarm.off === 40 && press.skarm.on === 35,
     press.skarm ? 'charged-only ' + press.skarm.off + 'e -> with bonus ' + press.skarm.on + 'e' : 'not found');
   /* ⚠ THE FIRST VERSION OF THIS ASSERTED onTurns <= offTurns AND THAT IS
      TRIVIALLY TRUE — turns is a CEILING, and it does not move for any of the
@@ -632,6 +633,7 @@ const t = (name, ok, detail) => {
     press.falinks ? press.falinks.off + 'e -> ' + press.falinks.on + 'e' : 'not found');
   t('Raichu Mega X was understated the same way', press.raichu && press.raichu.off === 40 && press.raichu.on === 35,
     press.raichu ? press.raichu.off + 'e -> ' + press.raichu.on + 'e' : 'not found');
+  /* the control was sableye_mega until the Nov 24 sync gave it Night Shade+; gengar_mega is one of the 43 megas still without a bonus move. Skarmory's picks now bottom out at 40e (it gained Drill Run, 40e), still above Drill Peck+ at 35e, so the finding stands. */
   t('CONTROL: a mega with NO bonus move is unchanged',
     press.sableye && press.sableye.bonusCount === 0 && press.sableye.off === press.sableye.on,
     press.sableye ? press.sableye.off + 'e -> ' + press.sableye.on + 'e' : 'not found');

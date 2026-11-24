@@ -2600,7 +2600,7 @@ let POKEMON_DATA = [], MOVES_DATA = {}, TYPE_CHART = {}, META_SCORES = {}, MOVE_
    to remember to bump is a version that is silently wrong the first busy day —
    which is the same shape as the bug it is fixing. `megatest.js` fails if this
    constant and the roster's own `syncedAt` ever disagree. */
-const DATA_VERSION = '2026-09-04';   // written by tests/refresh_roster.js --apply
+const DATA_VERSION = '2026-11-24';   // written by tests/refresh_roster.js --apply
 
 /* ⚠ THE STATUS LINE WAS CLAIMING SOMETHING IT COULD NOT CHECK. It read
    "Loaded 1740 Pokémon · 347 moves — **full current roster**, synced from
@@ -3786,6 +3786,89 @@ const CUPS = [
     cannotFilter: 'Only Pokemon CAUGHT during Twilight Trails (Sep 8 - Dec 1) are eligible, and '
         + 'Mythicals are excluded. This tool cannot see when you caught anything, so it cannot '
         + 'tell you who qualifies.' },
+  /* ═══ GO BATTLE LEAGUE "DAYDREAM DESTINATIONS" · Dec 1 2026 – Mar 2 2027 (v80, Nov 24 2026) ═══
+     Source: pokemongo.com/news/go-battle-league-daydream-destinations, fetched by the researcher and
+     again by Izumi; all 13 weeks and every cup rule confirmed there. Every boundary is Tuesday 1:00 p.m.
+     PST = 21:00Z (US daylight saving starts Mar 14 2027, after the season; the Z is arithmetic, not the
+     page's). The page states the START; the Mar 2 end is read off its last week and the Mega Catch Cup
+     footnote. It says NOTHING about megas in Mountain/Holiday/Fighting/Jungle/Love, so those carry
+     megasUnstated, never "no megas". The picker shows the LAST matching entry, so where two cups share a
+     week the EUIC entries sit after the cup they overlap. */
+  { name: 'Mega Edition week (GL · UL · ML, Megas allowed)', league: 'Great League', cpCap: 1500,
+    types: ALL_TYPES, window: 'Dec 1 – Dec 8, 2026',
+    startISO: '2026-12-01T21:00:00Z', endISO: '2026-12-08T21:00:00Z', noTypeCup: true,
+    megasAllowed: true, leagues: ['Great League', 'Ultra League', 'Master League'],
+    note: 'This week runs in Great, Ultra and Master League. In Great and Ultra a mega '
+        + 'is scaled to the cap like every other pick, so it is ranked normally. Master '
+        + 'has no cap and nobody rates megas there, so they are listed separately and '
+        + 'unrated rather than given a made-up score.' },
+  { name: 'Mountain Cup: Great League Edition', league: 'Great League', cpCap: 1500,
+    types: ['rock','ground','ice','steel'], window: 'Dec 8 – Dec 15, 2026',
+    startISO: '2026-12-08T21:00:00Z', endISO: '2026-12-15T21:00:00Z', megasUnstated: true },
+  { name: 'Holiday Cup: Great League Edition', league: 'Great League', cpCap: 1500,
+    types: ['normal','grass','electric','flying','ice','ghost'], window: 'Dec 15 – Dec 29, 2026',
+    startISO: '2026-12-15T21:00:00Z', endISO: '2026-12-29T21:00:00Z', megasUnstated: true },
+  { name: 'Mega Edition week (GL · UL · ML, Megas allowed)', league: 'Great League', cpCap: 1500,
+    types: ALL_TYPES, window: 'Dec 29, 2026 – Jan 5, 2027',
+    startISO: '2026-12-29T21:00:00Z', endISO: '2027-01-05T21:00:00Z', noTypeCup: true,
+    megasAllowed: true, leagues: ['Great League', 'Ultra League', 'Master League'],
+    note: 'This week runs in Great, Ultra and Master League. In Great and Ultra a mega '
+        + 'is scaled to the cap like every other pick, so it is ranked normally. Master '
+        + 'has no cap and nobody rates megas there, so they are listed separately and '
+        + 'unrated rather than given a made-up score.' },
+  { name: 'Fighting Cup: Great League Edition', league: 'Great League', cpCap: 1500,
+    types: ['fighting'], window: 'Jan 5 – Jan 12, 2027',
+    startISO: '2027-01-05T21:00:00Z', endISO: '2027-01-12T21:00:00Z', megasUnstated: true,
+    cannotFilter: 'Fighting-type only, and Niantic says Flying-, Psychic- and Ghost-type Pokemon are '
+        + 'not eligible, so a Fighting Pokemon that is also one of those is out. Type filtering alone '
+        + 'may show some of them.' },
+  { name: 'Jungle Cup: Great League Edition', league: 'Great League', cpCap: 1500,
+    types: ['normal','grass','electric','bug','flying','poison','ground','dark'], window: 'Jan 12 – Jan 19, 2027',
+    startISO: '2027-01-12T21:00:00Z', endISO: '2027-01-19T21:00:00Z', megasUnstated: true },
+  { name: 'Master League week (Master League · Master League: Mega Edition)', league: 'Master League', cpCap: 10000,
+    types: ALL_TYPES, window: 'Jan 19 – Jan 26, 2027',
+    startISO: '2027-01-19T21:00:00Z', endISO: '2027-01-26T21:00:00Z', noTypeCup: true,
+    megasAllowed: true, leagues: ['Master League'] },
+  { name: 'Mega Edition week (GL · UL · ML, Megas allowed)', league: 'Great League', cpCap: 1500,
+    types: ALL_TYPES, window: 'Jan 26 – Feb 2, 2027',
+    startISO: '2027-01-26T21:00:00Z', endISO: '2027-02-02T21:00:00Z', noTypeCup: true,
+    megasAllowed: true, leagues: ['Great League', 'Ultra League', 'Master League'],
+    note: 'This week runs in Great, Ultra and Master League. In Great and Ultra a mega '
+        + 'is scaled to the cap like every other pick, so it is ranked normally. Master '
+        + 'has no cap and nobody rates megas there, so they are listed separately and '
+        + 'unrated rather than given a made-up score.' },
+  { name: 'Great League: Mega Edition + Master League', league: 'Great League', cpCap: 1500,
+    types: ALL_TYPES, window: 'Feb 2 – Feb 9, 2027',
+    startISO: '2027-02-02T21:00:00Z', endISO: '2027-02-09T21:00:00Z', noTypeCup: true,
+    megasAllowed: true, leagues: ['Great League', 'Master League'] },
+  { name: 'Love Cup: Great League Edition', league: 'Great League', cpCap: 1500,
+    types: ALL_TYPES, window: 'Feb 9 – Feb 16, 2027',
+    startISO: '2027-02-09T21:00:00Z', endISO: '2027-02-16T21:00:00Z', noTypeCup: true, megasUnstated: true,
+    cannotFilter: 'Love Cup is decided by COLOUR: only red- or pink-coloured Pokemon. No source '
+        + 'lists them by name, and this tool filters by type, so it cannot tell you who qualifies.' },
+  { name: '2027 GO EUIC Cup', league: 'Great League', cpCap: 1500,
+    types: ['electric','rock','poison','ice','dark'], window: 'Feb 9 – Feb 23, 2027',
+    startISO: '2027-02-09T21:00:00Z', endISO: '2027-02-16T21:00:00Z', megasAllowed: true,
+    banned: ['Nidorina','Grimer','Lanturn','Magcargo','Sableye','Mega Sableye','Pachirisu','Drapion',
+             'Crustle','Malamar','Mega Malamar','Dragalge','Charjabug','Minior','Carkol','Coalossal'],
+    cannotFilter: 'Sixteen Pokemon are banned BY NAME, and any Pokemon that is also Grass, Ground, '
+        + 'Fighting, Steel or Fairy type is not eligible. Type filtering cannot see either rule. '
+        + 'Niantic lists its rules as the 2027 GO Championship Series Cup: Great League Edition.' },
+  { name: 'Mega Catch Cup: Great League Edition', league: 'Great League', cpCap: 1500,
+    types: ALL_TYPES, window: 'Feb 16 – Mar 2, 2027',
+    startISO: '2027-02-16T21:00:00Z', endISO: '2027-03-02T21:00:00Z', noTypeCup: true,
+    megasAllowed: true,
+    cannotFilter: 'Only Pokemon CAUGHT during Daydream Destinations (Dec 1 2026 - Mar 2 2027) are '
+        + 'eligible, and Mythicals are excluded. This tool cannot see when you caught anything, '
+        + 'so it cannot tell you who qualifies.' },
+  { name: '2027 GO EUIC Cup (second week)', league: 'Great League', cpCap: 1500,
+    types: ['electric','rock','poison','ice','dark'], window: 'Feb 9 – Feb 23, 2027',
+    startISO: '2027-02-16T21:00:00Z', endISO: '2027-02-23T21:00:00Z', megasAllowed: true,
+    banned: ['Nidorina','Grimer','Lanturn','Magcargo','Sableye','Mega Sableye','Pachirisu','Drapion',
+             'Crustle','Malamar','Mega Malamar','Dragalge','Charjabug','Minior','Carkol','Coalossal'],
+    cannotFilter: 'Sixteen Pokemon are banned BY NAME, and any Pokemon that is also Grass, Ground, '
+        + 'Fighting, Steel or Fairy type is not eligible. Type filtering cannot see either rule. '
+        + 'Niantic lists its rules as the 2027 GO Championship Series Cup: Great League Edition.' },
   { name: 'Fantasy Cup: Ultra League Edition', league: 'Ultra League', cpCap: 2500,
     types: ['dragon','steel','fairy'], window: 'recent rotation' },
   { name: 'Fantasy Cup: Great League Edition', league: 'Great League', cpCap: 1500,
@@ -3801,7 +3884,7 @@ const CUPS = [
 // v63: the encoded schedule has an end date. Once the clock passes it we are
 // guessing, so the app says so instead of quietly showing a dead cup. Extend
 // CUPS with the next season's startISO/endISO values to clear the warning.
-const CUP_SCHEDULE_END = '2026-12-01T21:00:00Z';  // end of Season 28 (Twilight Trails); 1pm PST = 21:00Z
+const CUP_SCHEDULE_END = '2027-03-02T21:00:00Z';  // end of Daydream Destinations (read off its last week); 1pm PST = 21:00Z
 (function(){
   const now = Date.now();
   let liveIdx = -1, lastEnded = -1, lastEndT = -Infinity;
@@ -3942,7 +4025,7 @@ function renderCupBanner(){
     <button class="cup-min-btn" id="cupMinBtn" aria-label="Minimize banner">▴</button>
     <div>
       <div class="cup-banner-text">${window.__bnCupScheduleStale ? mark('warning') : mark('cup')} ${window.__bnCupScheduleStale ? 'Schedule out of date — check the live calendar' : (cup.live ? 'Now in GBL' : 'Previewing')}: <button class="cup-name-btn" id="cupNameBtn">${cup.name}</button></div>
-      <div class="cup-banner-sub">${cup.league} · ≤${cup.cpCap} CP · ${typesDisplay} · ${cup.window}${cup.cannotFilter ? ' · <b>this cup cannot be filtered here</b>' : (cupFilterActive ? ' · <b style="color:var(--signal)">search filtered to this cup ✓</b>' : ' · click the cup name to filter search')}</div>
+      <div class="cup-banner-sub">${cup.league} · ${cup.cpCap >= 10000 ? 'no CP cap' : '≤' + cup.cpCap + ' CP'} · ${typesDisplay} · ${cup.window}${cup.cannotFilter ? ' · <b>this cup cannot be filtered here</b>' : (cupFilterActive ? ' · <b style="color:var(--signal)">search filtered to this cup ✓</b>' : ' · click the cup name to filter search')}</div>
       <div class="cup-banner-sub" id="cupClock">${bnCupClockText()}</div>
       ${cup.note ? `<div class="cup-banner-note">${mark('warning')} ${cup.note}</div>` : ''}
       ${cup.scheduleAnomaly ? `<div class="cup-banner-note">${mark('warning')} ${cup.scheduleAnomaly}</div>` : ''}

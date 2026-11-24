@@ -116,11 +116,12 @@ const { chromium } = require('playwright');
     await ctx.close();
   }
 
+  // v80 (Nov 24 2026): Daydream Destinations encoded, horizon 2027-03-02T21:00:00Z; Dec 2 is now inside it (control) and Mar 3 2027 is past it.
   // v65: the horizon moved to CUP_SCHEDULE_END = 2026-12-01T21:00:00Z
   // (Season 28, "Twilight Trails"). The false-case probe now sits inside
   // that season instead of the old Aug 3 date, which the season has long
   // since passed.
-  for(const [when, expectStale] of [['2026-10-01T12:00:00Z', false], ['2026-12-02T00:00:00Z', true]]){
+  for(const [when, expectStale] of [['2026-10-01T12:00:00Z', false], ['2026-12-02T00:00:00Z', false], ['2027-03-03T00:00:00Z', true]]){
     const ctx = await browser.newContext();
     const page = await ctx.newPage();
     await page.addInitScript(`{const t=${Date.parse(when)};Date.now=()=>t;}`);

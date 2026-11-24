@@ -191,8 +191,13 @@ const CLICKABLE = 'button, select, input:not([type=hidden]), a[href], [role=butt
        him too, and then he covers nothing) */
     const top = document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2);
     if (!top || !(top === d || d.contains(top))) return { showing: false, hits: [], covered: true };
+    /* v80 (Nov 24): Sprocket sits IN the tab bar. Page content scrolled under the bar is covered by the BAR, not by him, so for a control
+       outside the bar only his part ABOVE the bar's top counts; a control inside the bar (a tab) still meets his whole box. Measured: with the
+       cup banner open for its first ~5 s, Analyze sits at y 894-938 under the bar (869-926) while his head ends at 864-869. */
+    const bar = document.querySelector('.tab-bar'), bb = bar && vis(bar) ? bar.getBoundingClientRect() : null;
     const hits = [...document.querySelectorAll(q)].filter((e) => e !== d && !d.contains(e) && vis(e)).filter((e) => {
-      const b = e.getBoundingClientRect(); return b.left < r.right && b.right > r.left && b.top < r.bottom && b.bottom > r.top;
+      const inBar = !!(bar && bar.contains(e)), rb = (!inBar && bb) ? Math.min(r.bottom, bb.top) : r.bottom;
+      const b = e.getBoundingClientRect(); return b.left < r.right - 1 && b.right > r.left + 1 && b.top < rb - 1 && b.bottom > r.top + 1;   /* v80 (Nov 24): over 1 px, not a touch: with the week's cup banner open the Analyze button starts at the fold, y 926 on a 926 px screen, and a sub-pixel edge read as "covered" (the same 1 px the WFR lane guards use) */
     }).map((e) => e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + (typeof e.className === 'string' && e.className ? '.' + e.className.trim().split(/\s+/)[0] : ''));
     return { showing: true, hits };
   }, sel);
@@ -203,9 +208,16 @@ const CLICKABLE = 'button, select, input:not([type=hidden]), a[href], [role=butt
     const planted = await reach(page);
     t('CONTROL 2 — a planted .5s transition on the Analyze button is seen', planted.some((x) => x.includes('analyze-btn') && x.includes('0.5s')), JSON.stringify(planted));
     const d0 = await dock(page, CLICKABLE);
-    await page.evaluate(() => { const r = document.getElementById('coachDock').getBoundingClientRect(); const b = document.createElement('button'); b.id = 'plantedUnderDock'; b.textContent = 'x'; b.style.cssText = `position:fixed;left:${r.left + 4}px;top:${r.top + 4}px;width:44px;height:44px;z-index:1`; document.body.appendChild(b); });
+    await page.evaluate(() => { const r = document.getElementById('coachDock').getBoundingClientRect(); const b = document.createElement('button'); b.id = 'plantedUnderDock'; b.textContent = 'x'; b.style.cssText = `position:fixed;left:${r.left + 4}px;top:${r.top + 4}px;width:44px;height:44px;z-index:1`; (document.querySelector('.tab-bar') || document.body).appendChild(b); });   /* v80: planted INSIDE the tab bar, where only Sprocket can cover it (a tab under him: Semiu's Nov 24 plant found tabTeams this way) */
     const d1 = await dock(page, CLICKABLE);
     t('CONTROL 4 — a planted button under the dock is found', d0.showing && d1.hits.includes('button#plantedUnderDock'), JSON.stringify(d1));
+    /* CONTROL 4b (Semiu, Nov 24): the v80 clip for page content. A body button lying under the bar only (covered by the BAR) must NOT count;
+       a body button reaching into his head, the dock's part above the bar, MUST. */
+    await page.evaluate(() => { const r = document.getElementById('coachDock').getBoundingClientRect(), bar = document.querySelector('.tab-bar').getBoundingClientRect();
+      const mk = (id, top) => { const b = document.createElement('button'); b.id = id; b.textContent = 'x'; b.style.cssText = 'position:fixed;left:' + (r.left + 4) + 'px;top:' + top + 'px;width:44px;height:30px;z-index:1'; document.body.appendChild(b); };
+      document.getElementById('plantedUnderDock').remove(); mk('plantUnderBar', bar.top + 8); mk('plantAtHead', r.top - 26); });
+    const d2 = await dock(page, CLICKABLE);
+    t('CONTROL 4b — a body button under the bar only is NOT counted, one at his head above the bar IS', d2.hits.includes('button#plantAtHead') && !d2.hits.includes('button#plantUnderBar'), JSON.stringify(d2));
     await page.context().close();
     void base;
   }
