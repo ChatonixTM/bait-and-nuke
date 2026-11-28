@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Bait &amp; Nuke</title>
 <meta name="app-version" content="v80-2026-11-24">
 <meta name="description" content="Bait & Nuke — the Pokémon GO PvP team builder that explains WHY. Best movesets, worst nightmares, shield pressure, and honest buff odds for every mon in GO Battle League.">
@@ -237,6 +237,16 @@ try{
     <p class="footer-legal">Bait &amp; Nuke is an independent, fan-made tool and is not affiliated with, endorsed by, or sponsored by Niantic, Nintendo, Game Freak, or The Pokémon Company. Pokémon, Pokémon GO, and all related names are trademarks of their respective owners. Move and Pokémon data is sourced from PvPoke's open dataset. See <b>Profile → Privacy</b> for details on what's stored and where.</p>
   </footer>
 
+  </div>
+</div>
+</div>
+<!-- ⚠ v81: `.wrap` WAS NEVER CLOSED. The page ended with two closing tags for three opened divs, so the tab bar, the
+     profile sheet, the saved-teams vault and this dedication all lived INSIDE .wrap, whose z-index:1 makes a stacking
+     context: every one of them painted under the ? button and the scrolled header, whatever z-index it asked for.
+     That is why the ? sat on the vault's ✕ and the header's wordmark sat on "Saved Teams" (the Nov 24 play audit).
+     The tour already adopted its own layers out to <body> for the same reason. The three closes above end
+     main-content, page-grid and wrap where the page ends; everything below is a body-level layer. -->
+
   <!-- long-hold the footer to find this -->
   <div class="jackpot-overlay" id="dedicationOverlay">
     <div class="jackpot-panel dedi-panel">
@@ -251,10 +261,6 @@ try{
       </div>
     </div>
   </div>
-
-  </div>
-
-</div>
 
 <nav class="tab-bar">
   <button class="tab-item" id="tabTeams">

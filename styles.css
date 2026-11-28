@@ -14,6 +14,36 @@
     --glow-rgb: 77,232,201;
     --mono: 'Space Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
     --sans: 'Space Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+    /* ═══ v81 · THE HOUSE TOKENS (refresh piece C, Nov 28 2026). Every sheet and panel reads these instead of its own
+       one-off numbers, so the profile sheet, the vault, help, Sprocket, the nightmare tabs and the Secret Dex are cut
+       from one cloth. Colours are built FROM the theme's five (--bg, --panel, --panel-2, --line, --signal), so all
+       five themes carry them with no edit. ═══ */
+    /* surfaces */
+    --surface-page: var(--bg);
+    --surface-sheet: var(--panel);
+    --surface-bar: var(--panel-2);
+    --edge: var(--line);
+    --edge-accent: var(--signal-dim);
+    --scrim: rgba(0,0,0,.6);
+    --scrim-blur: 6px;
+    /* radii */
+    --r-xs: 6px; --r-sm: 10px; --r-md: 14px; --r-lg: 18px; --r-xl: 22px; --r-pill: 999px;
+    /* spacing, a 4-point scale */
+    --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 20px; --s-6: 24px; --s-7: 28px;
+    /* shadows: a key at rest, a lifted card, a sheet over the page */
+    --sh-key: inset 0 1px 0 rgba(255,255,255,.07), 0 2px 0 rgba(0,0,0,.45);
+    --sh-card: 0 10px 24px rgba(0,0,0,.4);
+    --sh-sheet: 0 0 0 1px rgba(var(--glow-rgb),.08), 0 24px 64px rgba(0,0,0,.55);
+    /* layers, low to high: the bar, Sprocket, the header lane, ?, Sprocket's panel, nightmare tabs, sheets, help */
+    --z-bar: 60; --z-dock: 61; --z-lane: 130; --z-fab: 140; --z-coach: 341; --z-sheet: 1000; --z-help: 1200;
+    /* safe areas (E): with viewport-fit=cover these are the notch and the home bar; elsewhere they are 0 */
+    --safe-t: env(safe-area-inset-top, 0px);
+    --safe-b: env(safe-area-inset-bottom, 0px);
+    --safe-l: env(safe-area-inset-left, 0px);
+    --safe-r: env(safe-area-inset-right, 0px);
+    /* the header lane (A): the brand bar's height; the search shell pins directly under it */
+    --lane-brand-h: 56px;
   }
   *{box-sizing:border-box;}
   body{
@@ -239,12 +269,12 @@
   .profile-overlay{
     position:fixed;
     inset:0;
-    background:rgba(0,0,0,0.55);
-    backdrop-filter:blur(5px);
+    background:var(--scrim);
+    backdrop-filter:blur(var(--scrim-blur));
     display:flex;
     align-items:flex-end;
     justify-content:center;
-    z-index:100;
+    z-index:var(--z-sheet);   /* v81: a sheet covers the header lane, the ? and the bar (it sat under them, trapped in .wrap) */
     opacity:0;
     visibility:hidden;
     transition:opacity var(--beat) var(--ease), visibility 0s var(--ease) var(--beat), backdrop-filter var(--beat) var(--ease);
@@ -257,13 +287,15 @@
   .profile-sheet{
     width:100%;
     max-width:520px;
-    max-height:80vh;
+    max-height:calc(80vh - var(--safe-t));
     overflow-y:auto;
-    background:var(--panel);
-    border:1px solid var(--line);
+    overscroll-behavior:contain;
+    background:var(--surface-sheet);
+    border:1px solid var(--edge);
     border-bottom:none;
-    border-radius:20px 20px 0 0;
-    padding:20px 22px calc(24px + env(safe-area-inset-bottom));
+    border-radius:var(--r-xl) var(--r-xl) 0 0;
+    box-shadow:var(--sh-sheet);
+    padding:var(--s-5) calc(var(--s-5) + var(--safe-r)) calc(var(--s-6) + var(--safe-b)) calc(var(--s-5) + var(--safe-l));
     transform:translateY(16px); transition:transform var(--beat) var(--ease);   /* U3: rises when .profile-overlay shows (vipRise played once, hidden, at load) */
     scrollbar-color:var(--signal-dim) transparent;
     scrollbar-width:thin;
@@ -344,13 +376,13 @@
   .vip-overlay{
     position:fixed;
     inset:0;
-    background:rgba(0,0,0,0.6);
-    backdrop-filter:blur(6px);
+    background:var(--scrim);
+    backdrop-filter:blur(var(--scrim-blur));
     display:flex;
     align-items:flex-start;
     justify-content:center;
-    z-index:200;
-    padding:5vh 20px;
+    z-index:var(--z-sheet);   /* v81: above the lane and the ? (the ? sat on its ✕: .wrap was never closed) */
+    padding:max(5vh, calc(var(--safe-t) + var(--s-4))) var(--s-5);
     opacity:0;
     visibility:hidden;
     transition:opacity var(--beat) var(--ease), visibility 0s var(--ease) var(--beat), backdrop-filter var(--beat) var(--ease);
@@ -364,11 +396,11 @@
     width:100%;
     max-width:640px;
     max-height:88vh;
-    background:var(--panel);
-    border:1px solid var(--signal-dim);
-    border-radius:18px;
+    background:var(--surface-sheet);
+    border:1px solid var(--edge-accent);
+    border-radius:var(--r-lg);
     position:relative;
-    box-shadow:0 0 0 1px rgba(var(--glow-rgb),0.1), 0 30px 80px rgba(0,0,0,0.5);
+    box-shadow:var(--sh-sheet);
     transform:translateY(16px); transition:transform var(--beat) var(--ease);   /* U3: rises when .vip-overlay shows (vipRise played once, hidden, at load) */
     display:flex;
     flex-direction:column;
@@ -381,10 +413,10 @@
     display:flex;
     align-items:flex-start;
     justify-content:space-between;
-    gap:16px;
-    padding:22px 26px;
-    border-bottom:1px solid var(--line);
-    background:var(--panel-2);
+    gap:var(--s-4);
+    padding:var(--s-5) var(--s-6);
+    border-bottom:1px solid var(--edge);
+    background:var(--surface-bar);
   }
   .vip-eyebrow{
     font-family:var(--mono);
@@ -398,9 +430,9 @@
   .vip-close{
     flex:none;
     background:none;
-    border:1px solid var(--line);
-    border-radius:8px;
-    width:32px;height:32px;
+    border:1px solid var(--edge);
+    border-radius:var(--r-sm);
+    width:var(--tap);height:var(--tap);
     color:var(--text-dim);
     cursor:pointer;
     font-size:13px;
@@ -410,7 +442,8 @@
   .vip-scroll{
     flex:1;
     overflow-y:auto;
-    padding:24px 26px;
+    overscroll-behavior:contain;
+    padding:var(--s-6);
     scrollbar-color:var(--signal-dim) transparent;
     scrollbar-width:thin;
   }
@@ -424,10 +457,10 @@
     display:flex;
     align-items:center;
     justify-content:space-between;
-    gap:12px;
-    padding:16px 26px;
-    border-top:1px solid var(--line);
-    background:var(--panel-2);
+    gap:var(--s-3);
+    padding:var(--s-4) var(--s-6);
+    border-top:1px solid var(--edge);
+    background:var(--surface-bar);
   }
   .vip-bottombar-status{
     font-family:var(--mono);
@@ -439,8 +472,8 @@
     font-weight:600;
     font-size:12.5px;
     padding:9px 18px;
-    border-radius:8px;
-    border:1px solid var(--signal-dim);
+    border-radius:var(--r-sm);
+    border:1px solid var(--edge-accent);
     background:transparent;
     color:var(--signal);
     cursor:pointer;
@@ -457,7 +490,11 @@
   .vip-loading .scan-dot{margin:0 auto 14px;}
   @media (max-width:680px){
     .vip-overlay{padding:0;}
-    .vip-panel{max-width:100%;max-height:100vh;height:100vh;border-radius:0;}
+    .vip-panel{max-width:100%;max-height:100vh;height:100vh;max-height:100dvh;height:100dvh;border-radius:0;border:none;}
+    /* v81 (E): full-screen on a phone, so its bars step clear of the notch and the home bar */
+    .vip-topbar{padding-top:calc(var(--s-5) + var(--safe-t)); padding-left:calc(var(--s-5) + var(--safe-l)); padding-right:calc(var(--s-5) + var(--safe-r));}
+    .vip-scroll{padding:var(--s-5) calc(var(--s-5) + var(--safe-r)) var(--s-5) calc(var(--s-5) + var(--safe-l));}
+    .vip-bottombar{padding-bottom:calc(var(--s-4) + var(--safe-b)); padding-left:calc(var(--s-5) + var(--safe-l)); padding-right:calc(var(--s-5) + var(--safe-r));}
   }
 
   /* ---- Mobile snug fit: slight zoom-in, tighter margins, legible small type ---- */
@@ -801,19 +838,24 @@
   }
 
   /* ---- Floating brand bar (scroll handoff) ---- */
+  /* ⚠ v81 (A) — THE HEADER LANE IS SOLID. This bar used to fade its bottom 40% to nothing with a mask, and the search
+     shell pinned under it had no background at all, so scrolled text read straight through the top of the screen
+     (the Nov 24 play audit, "the header is see-through when you scroll"; measured: 27,140 red pixels of planted page
+     showed through the lane at 390x844). Now the bar is opaque to its last pixel and exactly --lane-brand-h tall
+     (plus the notch), the ? sits inside it, and the stuck search shell carries a solid full-bleed band directly
+     under it, so the top of the screen is ONE lane that nothing reads through. */
   .float-brand{
     position:fixed;
     top:0; left:0; right:0;
-    z-index:130;
+    z-index:var(--z-lane);
     display:flex;
     align-items:center;
     justify-content:center;
-    padding:calc(env(safe-area-inset-top, 0px) + 10px) 56px 18px;
+    height:calc(var(--safe-t) + var(--lane-brand-h));
+    padding:var(--safe-t) calc(56px + var(--safe-r)) 0 calc(56px + var(--safe-l));
     background:
       radial-gradient(circle at 50% -70%, rgba(var(--glow-rgb),0.16), transparent 75%),
-      var(--bg);
-    -webkit-mask-image:linear-gradient(180deg, #000 60%, transparent 100%);
-    mask-image:linear-gradient(180deg, #000 60%, transparent 100%);
+      var(--surface-page);
     transform:translateY(-110%);
     transition:transform var(--beat) var(--ease);
     pointer-events:none;
@@ -826,9 +868,9 @@
   /* ---- Help (?) fab + panel ---- */
   .help-fab{
     position:fixed;
-    top:calc(env(safe-area-inset-top, 0px) + 8px);
-    right:12px;
-    z-index:140;
+    top:calc(var(--safe-t) + (var(--lane-brand-h) - var(--tap)) / 2);   /* v81: centred inside the lane's brand bar, never hanging into the search box below it */
+    right:calc(12px + var(--safe-r));
+    z-index:var(--z-fab);
     width:30px;height:30px;
     padding:0;
     display:flex;
@@ -851,23 +893,23 @@
   .help-panel{
     display:none;
     position:fixed;
-    top:calc(env(safe-area-inset-top, 0px) + 48px);
-    right:12px;
-    width:min(320px, calc(100vw - 24px));
+    top:calc(var(--safe-t) + var(--lane-brand-h));
+    right:calc(12px + var(--safe-r));
+    width:min(320px, calc(100vw - 24px - var(--safe-l) - var(--safe-r)));
     /* v39: the panel scrolls ITSELF. Without a height cap + overflow, help
        content taller than the screen made iOS chain the swipe to the page
        BEHIND the panel — you'd scroll the app while trying to read the help.
        overscroll-behavior:contain stops the chain at the panel's edges. */
-    max-height:calc(100dvh - env(safe-area-inset-top, 0px) - 72px);
+    max-height:calc(100dvh - var(--safe-t) - var(--lane-brand-h) - var(--safe-b) - var(--s-6));
     overflow-y:auto;
     -webkit-overflow-scrolling:touch;
     overscroll-behavior:contain;
-    background:var(--panel);
-    border:1px solid var(--signal-dim);
-    border-radius:14px;
-    padding:16px;
-    z-index:1201;  /* v42: above tab bar, deck, toasts — help is modal */
-    box-shadow:0 20px 50px rgba(0,0,0,0.5);
+    background:var(--surface-sheet);
+    border:1px solid var(--edge-accent);
+    border-radius:var(--r-md);
+    padding:var(--s-4);
+    z-index:calc(var(--z-help) + 1);  /* v42: above tab bar, deck, toasts — help is modal */
+    box-shadow:var(--sh-sheet);
   }
   .help-panel.show{display:block;}
   .hp-title{font-weight:700;font-size:14px;color:var(--signal);margin-bottom:10px;}
@@ -956,9 +998,24 @@
 
   .search-shell{
     position:sticky;
-    top:calc(env(safe-area-inset-top, 0px) + 48px);
+    top:calc(var(--safe-t) + var(--lane-brand-h));   /* v81 (A): pins flush under the lane's brand bar, no seam */
     z-index:125;
     margin-bottom:8px;
+  }
+  /* v81 (A): stuck, the shell is the lower half of the lane: a solid band the full width of the screen, from the brand
+     bar down past the Command Deck, with one hairline under it. Painted as a box-shadow spread clipped to the band,
+     so it reaches both screen edges without adding a pixel of sideways scroll. */
+  .search-shell.stuck::before{
+    content:''; position:absolute; inset:-2px 0 -8px 0; z-index:-1; pointer-events:none;
+    background:var(--surface-page);
+    box-shadow:0 0 0 100vmax var(--surface-page);
+    clip-path:inset(0 -100vmax 0 -100vmax);
+  }
+  .search-shell.stuck::after{
+    content:''; position:absolute; left:0; right:0; bottom:-8px; height:1px; z-index:-1; pointer-events:none;
+    background:var(--edge);
+    box-shadow:0 0 0 100vmax var(--edge);
+    clip-path:inset(0 -100vmax 0 -100vmax);
   }
   .search-shell.stuck .search-box{
     background:var(--panel);
@@ -1687,25 +1744,25 @@
   #monTabStack:empty{display:none;}
   .mon-tab-backdrop{
     position:fixed; inset:0; z-index:915;
-    background:rgba(0,0,0,0.55);
+    background:var(--scrim);
     -webkit-backdrop-filter:blur(2px); backdrop-filter:blur(2px);
     pointer-events:auto;
     touch-action:none;
   }
   .mon-tab-card{
     position:absolute;
-    top:6%; left:50%;
-    width:min(92vw, 420px);
-    max-height:88vh;
+    top:max(6%, calc(var(--safe-t) + var(--s-2))); left:50%;
+    width:min(calc(92vw - var(--safe-l) - var(--safe-r)), 420px);
+    max-height:calc(88vh - var(--safe-t) - var(--safe-b));
     overflow-y:auto;
     /* keep scroll INSIDE the card — hitting the top/bottom edge must not
        chain out to the (position:fixed) body underneath, which froze it */
     overscroll-behavior:contain;
     -webkit-overflow-scrolling:touch;
-    background:var(--bg);
-    border:1px solid var(--line);
-    border-radius:16px;
-    box-shadow:0 20px 60px rgba(0,0,0,0.55);
+    background:var(--surface-page);
+    border:1px solid var(--edge);
+    border-radius:var(--r-lg);
+    box-shadow:var(--sh-sheet);
     pointer-events:auto;
     /* card-deck fan: deeper cards peek out behind, offset diagonally */
     transform:translate(calc(-50% + var(--depth) * 14px), calc(var(--depth) * -18px)) rotate(calc(var(--depth) * -2.2deg)) scale(calc(1 - var(--depth) * 0.035));
@@ -1721,13 +1778,14 @@
   }
   .mon-tab-card.tab-drop-in{ animation:tabCloudDrop .48s cubic-bezier(.25,.7,.35,1); }
   .mon-tab-head{
-    display:flex; align-items:center; justify-content:space-between;
-    padding:14px 12px; border-bottom:1px solid var(--line);
-    position:sticky; top:0; background:var(--bg); z-index:2;
+    display:flex; align-items:center; justify-content:space-between; gap:var(--s-2);
+    padding:var(--s-2) var(--s-3); border-bottom:1px solid var(--edge);
+    position:sticky; top:0; background:var(--surface-page); z-index:2;
   }
-  .mon-tab-title{font-family:var(--sans); font-weight:800; font-size:15px; color:var(--text);}
+  .mon-tab-title{font-family:var(--sans); font-weight:800; font-size:15px; color:var(--text); min-width:0; text-align:center;}
+  /* v81 (f): 34px wide → a full thumb, 44x44 (the play audit measured both at 34x44) */
   .mon-tab-back, .mon-tab-close{
-    width:34px; height:34px; border-radius:10px; border:1px solid var(--signal-dim);
+    width:var(--tap); height:var(--tap); flex:none; border-radius:var(--r-sm); border:1px solid var(--edge-accent);
     background:transparent; color:var(--signal); font-family:var(--mono); font-size:16px;
     cursor:pointer; transition:background var(--beat) var(--ease), box-shadow var(--beat) var(--ease);
   }

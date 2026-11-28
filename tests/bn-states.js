@@ -44,6 +44,17 @@ const STATES = [
       document.getElementById('saveBtn').click(); await new Promise((r) => setTimeout(r, 600));
       document.getElementById('tabTeams').click();
     } },
+  /* v81 (Nov 28): the three screens the Nov 24 play audit found under 44px or under the ?, which no bench visited:
+     a nightmare tab (its ← and × were 34 wide), the Secret Dex (its × a 34x44 oval) and Sprocket's panel. */
+  { label: 'a nightmare tab opened', witness: '.mon-tab-close', go: async () => {
+      selectPokemon('azumarill');
+      for (let k = 0; k < 60 && !document.querySelector('#result .nightmare-card'); k++) await new Promise((r) => setTimeout(r, 100));
+      document.querySelector('#result .nightmare-card').click();
+      for (let k = 0; k < 30 && !document.querySelector('.mon-tab-close'); k++) await new Promise((r) => setTimeout(r, 100));
+      await new Promise((r) => setTimeout(r, 600));   /* the tab drops in over .48s; measure it landed, not mid-flight */
+    } },
+  { label: 'the Secret Dex', witness: '.sdex-close', go: () => openSecretDex() },
+  { label: 'Sprocket\'s panel', witness: '#coachClose', go: () => window.__bnCoach.open() },
 ];
 
 /* witnessed(page, selector, count): is the state's witness visible on the page (at least `count` of it)? */
