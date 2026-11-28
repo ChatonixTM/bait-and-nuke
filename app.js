@@ -3925,7 +3925,7 @@ const CUPS = [
   { name: 'Great League: Mega Edition + Master League', league: 'Great League', cpCap: 1500,
     types: ALL_TYPES, window: 'Feb 2 – Feb 9, 2027',
     startISO: '2027-02-02T21:00:00Z', endISO: '2027-02-09T21:00:00Z', noTypeCup: true,
-    megasAllowed: true, leagues: ['Great League', 'Master League'] },
+    megasAllowed: true, leagues: ['Great League'] },   // v81, Obito Nov 28: the Master League running this week is the PLAIN one; cupContext applies megasAllowed to every listed league, so Master stays off this list
   { name: 'Love Cup: Great League Edition', league: 'Great League', cpCap: 1500,
     types: ALL_TYPES, window: 'Feb 9 – Feb 16, 2027',
     startISO: '2027-02-09T21:00:00Z', endISO: '2027-02-16T21:00:00Z', noTypeCup: true, megasUnstated: true,
