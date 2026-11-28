@@ -1932,6 +1932,41 @@ function monDex(x){
   const p = POKEMON.find(p => p.speciesId === x.speciesId);
   return p ? (p.dex || 0) : 0;
 }
+/* ⭐ v81 — A FORM IS ITS OWN PICTURE (the Nov 24 play audit: "Hisuian Goodra shows the wrong picture"). Every form
+   shares its base species' dex number, and every sprite path below keyed off the dex or off the name with its
+   "(...)" cut away, so all 74 regional entries drew their BASE form: Hisuian Goodra as Kalos Goodra, Alolan Raichu
+   as Kanto Raichu. A confident, valid picture of a different Pokémon, the mega bug's twin. Kyurem (Black) on his
+   own Nov 27 board drew plain Kyurem the same way.
+   ONE RULE, NOT A LIST OF FIXES: a form maps to Pokémon Showdown's own slug, `base-form`. Regional suffixes become
+   Showdown's region words (alolan → alola, galarian → galar, hisuian → hisui, paldean → paldea), the Paldean Tauros
+   breeds read `tauros-paldea<breed>`, and every other "Base (Form)" reads toID(base)-toID(form), with Showdown's few
+   renames (female → f, crowned sword/shield → crowned, ice/shadow rider → ice/shadow). A DEFAULT form (Altered,
+   Incarnate, Plant, Hero ...) IS the base picture, so it keeps the base path.
+   Checked against the live source on Nov 28 2026 (HEAD only): 169 form slugs in the roster, 161 animated, 2 static
+   only (Origin Dialga and Palkia), 0 missing; all 77 regional and Paldean entries resolve animated. Six GO-only
+   looks (five costume Pikachu, Armored Mewtwo) are drawn nowhere else, so they keep their base picture, which is
+   the same Pokémon in a costume and not a different one. */
+const SPRITE_REGION = { alolan:'alola', galarian:'galar', hisuian:'hisui', paldean:'paldea' };
+const SPRITE_FORM_DEFAULT = new Set(['plant','overcast','altered','land','standard','incarnate','ordinary','aria','male','shield','average','50','confined','baile','midday','solo','core','amped','ice','fullbelly','hero','singlestrike','curly','normal']);
+const SPRITE_FORM_ALIAS = { female:'f', crownedsword:'crowned', crownedshield:'crowned', icerider:'ice', shadowrider:'shadow' };
+const SPRITE_GO_ONLY = /^(pikachu_(5th_anniversary|flying|horizons|kariyushi|shaymin)|mewtwo_armored)/;
+const SPRITE_PAREN_NAME = /^(Type \(Null\)|Mime \(Jr\))$/;   // PvPoke writes these two SPECIES with brackets; they are not forms
+function spriteFormSlug(x){
+  const toID = s => String(s).toLowerCase().replace(/[^a-z0-9]/g, '');
+  const id = String((x && x.speciesId) || '').replace(/_shadow$/, '');
+  if(!id || SPRITE_GO_ONLY.test(id)) return null;
+  let m = id.match(/^(.+?)_(alolan|galarian|hisuian|paldean)(?:_(standard|zen))?$/);
+  if(m) return toID(m[1]) + '-' + SPRITE_REGION[m[2]] + (m[3] === 'zen' ? 'zen' : '');
+  m = id.match(/^tauros_(combat|blaze|aqua)$/);
+  if(m) return 'tauros-paldea' + m[1];
+  const name = String((x && x.speciesName) || '').replace(/\s*\(Shadow\)$/, '');
+  if(SPRITE_PAREN_NAME.test(name)) return null;
+  m = name.match(/^(.*?)\s*\((.+)\)$/);
+  if(!m || /Mega|Primal/.test(m[2])) return null;
+  const f = toID(m[2].replace(/\s*Forme?$/i, ''));
+  if(!f || SPRITE_FORM_DEFAULT.has(f)) return null;
+  return toID(m[1]) + '-' + (SPRITE_FORM_ALIAS[f] || f);
+}
 function spriteImg(x, size, cls){
   const dex = monDex(x);
   if(!dex) return '';
@@ -1943,7 +1978,8 @@ function spriteImg(x, size, cls){
   // v55: modern mons (dex > 649) get Pokémon Showdown's animated set — the
   // archive PokeAPI never had. Slug from the base species name; any miss
   // (regional forms, outages, offline) falls to the static PNG, then vanishes.
-  const slug = String((x && x.speciesName) || '').toLowerCase().replace(/\s*\(.*\)$/,'').replace(/[^a-z0-9]/g,'');
+  const nm = String((x && x.speciesName) || '');
+  const slug = (SPRITE_PAREN_NAME.test(nm) ? nm : nm.replace(/\s*\(.*\)$/,'')).toLowerCase().replace(/[^a-z0-9]/g,'');   // v81: "Type (Null)" is typenull, not "type"
 
   /* ⚠ A MEGA WAS SHOWING THE WRONG POKÉMON'S ARTWORK — Shisui's catch, and the
      nastiest kind of wrong because nothing looked broken. Every mega shares its
@@ -1960,8 +1996,11 @@ function spriteImg(x, size, cls){
   const megaSlug = /_mega|_primal/.test((x && x.speciesId) || '')
     ? x.speciesId.replace(/_mega_([xy])$/, '-mega$1').replace(/_mega$/, '-mega').replace(/_primal$/, '-primal')
     : null;
+  const formSlug = megaSlug ? null : spriteFormSlug(x);   // v81: a form draws itself, never its base species
   const animSrc = megaSlug
     ? `https://play.pokemonshowdown.com/sprites/ani/${megaSlug}.gif`
+    : formSlug
+      ? `https://play.pokemonshowdown.com/sprites/ani/${formSlug}.gif`
     : dex <= 649
       ? `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/${dex}.gif`
       : (slug ? `https://play.pokemonshowdown.com/sprites/ani/${slug}.gif` : staticSrc);
@@ -1972,8 +2011,17 @@ function spriteImg(x, size, cls){
      which direction matters here, and the answer is not close — an empty space
      tells him nothing, a confident picture of the wrong Pokémon tells him
      something false. */
-  const fallback = megaSlug ? '' : staticSrc;
-  return `<img class="sprite ${cls||''}" src="${animSrc}" width="${size}" height="${size}" loading="lazy" alt="" data-static="${fallback}" onerror="if(this.dataset.static&amp;&amp;this.src!==this.dataset.static){this.src=this.dataset.static;}else{this.remove();}">`;
+  /* v81: a FORM falls back to its own static picture (Showdown's gen5 set carries every one of the 169), never to the
+     dex PNG, which is its base species: the same rule the megas follow, one step kinder because the form's own still
+     picture exists. */
+  const fallback = megaSlug ? '' : formSlug ? `https://play.pokemonshowdown.com/sprites/gen5/${formSlug}.png` : staticSrc;
+  /* v81 · THE FRAME (refresh piece D: crisp, right form, one size and framing on every card). Two sources draw these
+     faces differently: PokeAPI's Black/White set paints a small mon in the middle of a fixed 96px canvas, Showdown's
+     animated set crops each one tight. So every face sits in one frame of the size asked for, and a canvas-style
+     picture is drawn a third larger inside it (only its empty margin is cut), so a Gen 1 face and a Gen 9 face fill a
+     card alike. A failed picture takes its frame with it: no empty ring, no broken icon. */
+  const canvas96 = !megaSlug && !formSlug && dex <= 649;
+  return `<span class="sprite-frame${canvas96 ? ' sf-canvas' : ''}" style="--sf:${size}px"><img class="sprite ${cls||''}" src="${animSrc}" width="${size}" height="${size}" loading="lazy" alt="" data-static="${fallback}" onerror="if(this.dataset.static&amp;&amp;this.src!==this.dataset.static){this.src=this.dataset.static;this.parentNode.classList.add('sf-canvas');}else{(this.parentNode&amp;&amp;this.parentNode.classList.contains('sprite-frame')?this.parentNode:this).remove();}"></span>`;
 }
 
 // v45: THE SQUAD SWITCHER — the founder's ask, verbatim: "once a mon is
@@ -5105,7 +5153,9 @@ function openSecretDex(){
     dex = document.createElement('div');
     dex.id = 'secretDex';
     const seen = new Map();
-    POKEMON.forEach(p => { if(p.dex && !seen.has(p.dex)) seen.set(p.dex, p.speciesName.replace(/\s*\(.*\)$/,'')); });
+    /* v81: two species carry brackets in PvPoke's names and were cut to "Type" and "Mime"; they are Type: Null and Mime Jr. */
+    const dexName = s => SPRITE_PAREN_NAME.test(s) ? s.replace(' (Null)', ': Null').replace(' (Jr)', ' Jr.') : s.replace(/\s*\(.*\)$/,'');
+    POKEMON.forEach(p => { if(p.dex && !seen.has(p.dex)) seen.set(p.dex, dexName(p.speciesName)); });
     const cells = [...seen.entries()].sort((a,b)=>a[0]-b[0]).map(([d,n]) => {
       // v72: the Secret Dex used to go STATIC after #649 (Genesect) — it never got the
       // main app's v55 animated fix. Now post-Genesect mons use Pokémon Showdown's
