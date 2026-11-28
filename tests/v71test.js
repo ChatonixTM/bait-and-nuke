@@ -64,7 +64,10 @@ http.createServer((q,r)=>{ const f=pth.join(DIST, q.url==='/'?'/index.html':q.ur
   await p.evaluate(()=>closeProfile());                            // blind close: must NO-OP
   await p.evaluate(()=>closeVip());                                // blind close: must NO-OP
   t('blind closes cannot steal the coach\'s lock', await locked() && (await count())===1, 'count='+await count());
-  await p.click('#tabProfile'); await p.waitForTimeout(300);       // nested: 2
+  /* v81: Sprocket now has a scrim, and a tap outside him closes him like every sheet, so a physical tap can no longer
+     reach the tab bar under him. The nested open is driven through the button's own handler: the refcount is what this
+     bench is about, and a second holder opened on top of him must still stack it. */
+  await p.evaluate(()=>document.getElementById('tabProfile').click()); await p.waitForTimeout(300);   // nested: 2
   t('nested open stacks the count', (await count())===2, 'count='+await count());
   // close via the function, not a click: the profile sheet sits under the open
   // coach panel here, so a physical click is (correctly) intercepted

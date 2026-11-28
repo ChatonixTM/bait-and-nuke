@@ -5933,7 +5933,13 @@ function findSleepers(X, opts){
       <button type="submit" class="coach-send" aria-label="Ask">➤</button>
     </form>`;
 
+  /* v81 (e): his scrim — the page dims and goes still behind his card, and a tap on it closes him */
+  const scrim = document.createElement('div');
+  scrim.id = 'coachScrim';
+  scrim.setAttribute('aria-hidden', 'true');
+
   document.body.appendChild(dock);
+  document.body.appendChild(scrim);
   document.body.appendChild(panel);
 
   const log = panel.querySelector('#coachLog');
@@ -6431,6 +6437,7 @@ function findSleepers(X, opts){
   function openPanel(){
     if(panel.classList.contains('open')) return;           // v71: idempotent
     panel.classList.add('open');
+    scrim.classList.add('show');
     dock.classList.add('hidden');
     // v71: founder's call — background stays PUT while talking to Sprocket.
     // Uses the app's refcounted lock; the locktest watchdog covers us.
@@ -6442,11 +6449,13 @@ function findSleepers(X, opts){
   function closePanel(){
     if(!panel.classList.contains('open')) return;          // v71: guard
     panel.classList.remove('open');
+    scrim.classList.remove('show');
     dock.classList.remove('hidden');
     lockBodyScroll(false);
   }
   dock.addEventListener('click', openPanel);
   panel.querySelector('#coachClose').addEventListener('click', closePanel);
+  scrim.addEventListener('click', closePanel);   // v81 (e): a tap outside him closes him, like every sheet
   panel.querySelector('#coachForm').addEventListener('submit', e=>{
     e.preventDefault();
     const t = input.value;

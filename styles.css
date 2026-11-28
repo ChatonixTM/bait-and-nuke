@@ -2797,16 +2797,20 @@
   position:fixed;
   left:50%;   /* Track B item 1 (Oct 5): opens from where he sits — his seat is the middle of the bar, so the panel
                  rises from the bottom centre (it rose from the right corner, 270px off him in landscape) */
-  bottom:calc(62px + env(safe-area-inset-bottom, 0px)); /* v68: clears the tab bar */
-  z-index:341;
-  width:min(360px, calc(100vw - 20px));
-  max-height:min(480px, 72vh);
+  bottom:calc(62px + var(--safe-b)); /* v68: clears the tab bar */
+  z-index:var(--z-coach);
+  width:min(360px, calc(100vw - 20px - var(--safe-l) - var(--safe-r)));
+  /* v81 (e): never taller than the room UNDER the header lane, so his card cannot climb onto the pinned search box
+     (the play audit: his ✕ landed on the search shell at 1440 and on the search box's row at 390). ⚠ With a floor of
+     300px (or 72vh): a phone on its side has no room under the lane, and there his input row matters more (Oct 5,
+     Gohan: it once spilled off the card); the scrim keeps the overlap harmless. */
+  max-height:min(480px, 72vh, max(calc(100dvh - var(--safe-t) - var(--lane-brand-h) - 62px - var(--safe-b) - 120px), min(300px, 72vh)));
   display:flex;flex-direction:column;
   overflow:hidden;   /* Oct 5 (Gohan's finding): in landscape the input row spilled out below the card over the bar */
-  background:var(--panel,#121820);
-  border:1px solid var(--line,#1f2a35);
-  border-radius:18px;
-  box-shadow:0 12px 40px rgba(0,0,0,.5);
+  background:var(--surface-sheet);
+  border:1px solid var(--edge);
+  border-radius:var(--r-lg);
+  box-shadow:var(--sh-sheet);
   opacity:0;pointer-events:none;transform:translate(-50%, 12px);
   transition:opacity .2s ease, transform .2s ease;
 }
@@ -2818,8 +2822,14 @@
 .coach-head-text{flex:1;min-width:0}
 .coach-title{font-weight:700;font-size:14px}
 .coach-sub{font-size:10.5px;color:var(--text-dim,#94a4b2)}
-.coach-close{background:none;border:none;color:var(--text-dim,#94a4b2);
-  font-size:22px;line-height:1;cursor:pointer;padding:4px 8px}
+.coach-close{background:none;border:1px solid var(--edge);border-radius:var(--r-sm);color:var(--text-dim,#94a4b2);
+  font-size:22px;line-height:1;cursor:pointer;padding:0;width:var(--tap);height:var(--tap);flex:none}
+/* v81 (e): a scrim behind his card. The page under him is dimmed and inert while he talks (it was already held still:
+   v71 locks the scroll), so his ✕ can never read as the search box's own clear button, and a tap outside him
+   closes him like every other sheet in the house. */
+#coachScrim{position:fixed;inset:0;z-index:calc(var(--z-coach) - 1);background:var(--scrim);
+  opacity:0;pointer-events:none;touch-action:none;transition:opacity var(--beat) var(--ease)}
+#coachScrim.show{opacity:1;pointer-events:auto}
 
 .coach-log{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;
   gap:8px;-webkit-overflow-scrolling:touch;min-height:min(120px, 18vh)}   /* the log gives way on a short screen, never the input */
