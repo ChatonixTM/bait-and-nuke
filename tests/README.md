@@ -32,6 +32,7 @@ These also run automatically on every push — see `.github/workflows/tests.yml`
 | `leaguetest.js` | Boards differ per league; cap-crushed mons excluded from Great League |
 | `metatest.js` | Board entries are meta-relevant per PvPoke rankings |
 | `flagtest.js` | Elite TM / legacy moves flagged correctly in every dropdown |
+| `kingambittest.js` | v81: Mewtwo vs Kingambit (Master), Marth's Nov 28 field report. Holds Kingambit in the pool and the diagnosis (the paper reply is a shieldable Focus Blast); holds the known gap (not yet top 5 by danger) as a tripwire that goes red the day the ranking fixes it |
 
 ## ⚠ Do not reintroduce `zoom` in CSS
 `body { zoom: 1.05 }` once shipped for a mobile size bump. Chromium scales
