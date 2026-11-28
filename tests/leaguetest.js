@@ -36,12 +36,16 @@ t('Master League still ranks legendaries', mlDeep.some(n=>LEGEND.test(n.c.specie
 
 // 4. Known-good engine answers survive (display board is what users see)
 const azuGL = board('azumarill','Great League');
-t('Azu GL: all three tiers present', [1,2,3].every(x=>azuGL.some(n=>n.tier===x)));
+/* v81 (Marth, Nov 27: "Rank by danger, then split"): the display board is cut by danger, so the three tiers are held on
+   the coach's own call (limit 9), which still files by tier and must not move. */
+t('Azu GL: all three tiers present (the coach\'s limit-9 board)', [1,2,3].every(x=>board('azumarill','Great League',9).some(n=>n.tier===x)));
+t('Azu GL: the display board is ranked by danger, fifteen deep',
+  azuGL.length === 15 && azuGL.every((n,i)=>!i || azuGL[i-1].threat >= n.threat));
 t('Azu GL: Toxapex + Lanturn are grinders (v25/v38 known-good)',
   ['toxapex','lanturn'].every(id=>azuGL.some(n=>n.c.speciesId===id && n.tier===2)),
   azuGL.filter(n=>n.tier===2).map(n=>n.c.speciesName).join(','));
 t('Azu GL: Skarmory not a fake grinder', !board('azumarill','Great League',200).some(n=>n.c.speciesId==='skarmory'&&n.tier===2));
-t('Medicham GL: three tiers', [1,2,3].every(x=>board('medicham','Great League').some(n=>n.tier===x)));
+t('Medicham GL: three tiers (the coach\'s limit-9 board)', [1,2,3].every(x=>board('medicham','Great League',9).some(n=>n.tier===x)));
 
 // 5. Rouge's example: a GL board should be full of GL-legal threats
 const azuDeep = board('azumarill','Great League',60);

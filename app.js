@@ -1452,13 +1452,31 @@ function findNightmares(mon, limit){
     ? k.c.speciesName                                   // its own combatant here
     : k.c.speciesName.replace(/\s*\(.*\)$/,'');
 
-  if(!limit || limit <= 9){
+  if(!limit){
+    /* ⭐ v81 — RANK BY DANGER, THEN SPLIT (Marth's pick, Nov 27). The board no longer files counters by HOW they beat
+       you; it orders them by HOW MUCH. Every counter is ranked by its threat number (the same product the tiers were
+       always sorted by inside themselves); the top five make section 1, the next five section 2, the next five
+       section 3. The how survives as a tag on each card, read from `tier`, which is untouched: findSleepers and the
+       coach (limit 6 / 9 / 22 / 60) never reach this branch, so their calls do not move.
+       ⚠ De-duplicated in DANGER order, so the variant that claims a name is the most dangerous one (Zacian's crowned
+       sword, not the hero), where the tier-first order let a weaker Tier 1 cousin claim it. */
+    const byDanger = scored.slice().sort((a,b)=> (b.threat || 0) - (a.threat || 0));
+    for(const k of byDanger){
+      const base = dedupKey(k);
+      if(seen.has(base)) continue;
+      seen.add(base);
+      out.push(k);
+      if(out.length >= NM_SECTION_SIZE * 3) break;
+    }
+  } else if(limit <= 9){
     // DISPLAY MODE (v38): pick the top 3 of EACH tier. The old top-9-overall
     // fill meant a mon with 9+ hard counters showed a Tier-1-only board —
     // grinders and coincidentals existed in the data but never rendered.
     // The board promises three tiers; now it delivers them when they exist.
     /* v80 (Marth, Nov 27, on Kyurem (Black)): "I think we should revise how many poke we include for each section. Maybe do 4-5". The board now shows FIVE per tier: Kingambit is Kyurem (Black)'s #5 hard counter in Master and Ultra and was cut by the old three. The coach's own calls (limit 9) keep three, so its answers do not change shape. */
-    const PER_TIER = limit ? 3 : 5, TOTAL = PER_TIER * 3;
+    /* v81: the board itself left this path (rank by danger, above). Only the coach's and findSleepers' own calls
+       (limit 6 or 9) come here now, and they keep three per tier exactly as before. */
+    const PER_TIER = 3, TOTAL = PER_TIER * 3;
     const perTier = {1:0, 2:0, 3:0};
     for(const k of scored){
       const base = dedupKey(k);
@@ -1501,13 +1519,24 @@ const NM_LOADOUTS = new Map();
 const NM_MULT = m => m >= 2.4 ? '4×' : m >= 1.7 ? '2×' : m >= 0.9 ? '1×' : m >= 0.45 ? '½×' : '¼×';
 
 const NM_TIERS = {
-  1: { name:'Hard Counters', icon:'skull', cls:'t1',
-       blurb:'Type advantage <b>plus</b> real shield pressure — cheap bait, fast energy. They force your shields early, then close.' },
-  2: { name:'Grinders', icon:'rock', cls:'t2',
-       blurb:'They outlast you and convert it. No type advantage needed — slow, and inevitable.' },
-  3: { name:'Coincidental', icon:'dice', cls:'t3',
-       blurb:'Super-effective on paper, but no engine behind it. Beatable if you shield correctly.' }
+  1: { name:'Hard Counters', how:'Hard counter', icon:'skull', cls:'t1',
+       blurb:'Type advantage <b>plus</b> real shield pressure — cheap bait, fast energy. They force your shields early, then close.',
+       why:'Hard counter: type advantage plus real shield pressure (cheap bait, fast energy). They force your shields early, then close.' },
+  2: { name:'Grinders', how:'Grinder', icon:'rock', cls:'t2',
+       blurb:'They outlast you and convert it. No type advantage needed — slow, and inevitable.',
+       why:'Grinder: they outlast you and convert it. No type advantage needed. Slow, and inevitable.' },
+  3: { name:'Coincidental', how:'Coincidental', icon:'dice', cls:'t3',
+       blurb:'Super-effective on paper, but no engine behind it. Beatable if you shield correctly.',
+       why:'Coincidental: super-effective on paper, but no engine behind it. Beatable if you shield correctly.' }
 };
+/* v81 — the board's three sections are cut by DANGER RANK, five apiece (Marth, Nov 27: "Rank by danger, then split";
+   five from v80's "Maybe do 4-5"). The severity colours that once marked a tier now mark the rank band. */
+const NM_SECTION_SIZE = 5;
+const NM_SECTIONS = [
+  { name:'Deadliest',      cls:'t1' },
+  { name:'Dangerous',      cls:'t2' },
+  { name:'Still a threat', cls:'t3' }
+];
 
 // Shared tiered board — one renderer, used by both the main result view and the
 // stacked mon-tabs, so the two can never drift apart.
@@ -1524,18 +1553,24 @@ function nightmareBoardHTML(nightmares, monName, hintText){
   const unratedEarly = (nightmares && nightmares.unratedMegas) || [];
   if((!nightmares || !nightmares.length) && !unratedEarly.length) return '';
   let html = `<div class="section-label" style="margin-top:16px;">😱 Worst nightmares — who preys on ${monName}</div>`;
-  for(const t of [1,2,3]){
-    const group = nightmares.filter(n => n.tier === t).slice(0,5);   // v80: five per tier (Marth, Nov 27)
-    if(!group.length) continue;
-    const meta = NM_TIERS[t];
+  /* v81 — RANK BY DANGER, THEN SPLIT (Marth's pick, Nov 27): sections are cut from ONE danger order, five at a time.
+     Sorted here as well as in findNightmares, so the board keeps its promise whoever hands it a list. The how (Hard
+     counter / Grinder / Coincidental) rides on each card as a tag; tap it and it explains itself. */
+  const ranked = (nightmares || []).filter(n => NM_TIERS[n.tier]).slice()
+    .sort((a,b)=> (b.threat || 0) - (a.threat || 0)).slice(0, NM_SECTION_SIZE * NM_SECTIONS.length);
+  if(ranked.length) html += `<div class="nm-board-note">Ranked by danger: type edge, shield pressure, damage, and how strong they are in this league. Each card's tag says <b>how</b> it beats you.</div>`;
+  NM_SECTIONS.forEach((sec, si)=>{
+    const group = ranked.slice(si * NM_SECTION_SIZE, (si + 1) * NM_SECTION_SIZE);
+    if(!group.length) return;
+    const first = si * NM_SECTION_SIZE + 1, last = si * NM_SECTION_SIZE + group.length;
     html += `
-      <div class="nm-tier ${meta.cls}">
-        <div class="nm-tier-head"><span class="nm-tier-badge ${meta.cls}">${mark(meta.icon)} Tier ${t}</span> <b>${meta.name}</b></div>
-        <div class="nm-tier-blurb">${meta.blurb}</div>
+      <div class="nm-tier nm-sec ${sec.cls}">
+        <div class="nm-tier-head"><span class="nm-tier-badge ${sec.cls}">#${first}${last > first ? '–' + last : ''}</span> <b>${sec.name}</b></div>
         <div class="nightmare-row">
-          ${group.map(n=>`
-            <button class="nightmare-card ${meta.cls}" data-id="${n.c.speciesId}">
-              <div class="nm-name">${spriteImg(n.c, 26, 'sprite-nm')}${n.c.speciesName}</div>
+          ${group.map((n, gi)=>{ const how = NM_TIERS[n.tier]; return `
+            <button class="nightmare-card ${sec.cls}" data-id="${n.c.speciesId}">
+              <div class="nm-top"><span class="nm-rank">#${first + gi}</span><span class="nm-how ${how.cls}" title="${how.why}">${mark(how.icon)} ${how.how}</span></div>
+              <div class="nm-name">${spriteImg(n.c, 32, 'sprite-nm')}<span class="nm-name-text">${n.c.speciesName}</span></div>
               <div class="nm-types">${(n.c.types||[]).filter(x=>x&&x!=='none').map(x=>typeBadgeHtml(x)).join('')}</div>
               <div class="nm-why">
                 hits <b>${NM_MULT(n.offMult)}</b> ${n.viaType}${n.viaCoverage?' <span class="nm-cov">(cov)</span>':''}
@@ -1559,10 +1594,10 @@ function nightmareBoardHTML(nightmares, monName, hintText){
                    duplicate row. */
                 (bonusMovesOf(n.c).map(m => ` <span class="nm-bonus" title="Mega Evolution bonus — granted, not chosen">+ ${m.name}</span>`).join(''))
               }</div>
-            </button>`).join('')}
+            </button>`; }).join('')}
         </div>
       </div>`;
-  }
+  });
   /* ⭐ THE UNRATED GROUP - Marth, Sept 9 2026: "show megas in master as a
      seperate group." It renders only when findNightmares put something there,
      which happens only in an uncapped league during a week that allows megas.
@@ -1592,7 +1627,7 @@ function nightmareBoardHTML(nightmares, monName, hintText){
         <div class="nightmare-row">
           ${unrated.map(n=>`
             <button class="nightmare-card nm-unrated-card" data-nm="${n.c.speciesId}">
-              <div class="nm-name">${spriteImg(n.c, 26, 'sprite-nm')}${n.c.speciesName}</div>
+              <div class="nm-name">${spriteImg(n.c, 32, 'sprite-nm')}<span class="nm-name-text">${n.c.speciesName}</span></div>
               <div class="nm-types">${(n.c.types||[]).filter(x=>x&&x!=='none').map(x=>typeBadgeHtml(x)).join('')}</div>
               <div class="nm-why">Hits ${n.offMult.toFixed(2)}× with ${n.viaType}</div>
               <div class="nm-kit">${n.theirFast.name} <span class="nm-turns">(${n.pressure.turns}T)</span>${n.theirBait?` › ${n.theirBait.name}`:''} › ${n.theirNuke.name}${
@@ -2679,8 +2714,8 @@ function loadData(){
       text:'Every stat explains itself — tap <b>' + mark('bolt') + '</b>, <b>' + mark('blast') + '</b>, <b>' + mark('clock') + '</b>, or any table header and a plain-English bubble tells you exactly what it means. No jargon left behind.' },
     { selector:'.squad-slot.filled, .squad-slots', title: mark('refresh') + ' Jump between your mons', act: ()=>actPulse('.squad-slot.filled'),
       text:'Once your squad has members, tap <b>any squad card</b> (or its chip in the Command Deck) to switch the whole view to that Pokémon — <b>your</b> moves, <b>your</b> kit, never rerolled. The IV tools tuck away behind one ' + mark('target') + ' button.' },
-    { selector:'.nightmare-card, #result', title:'😱 Worst Nightmares — in tiers', act: ()=>actPulse('.nightmare-card'),
-      text:'Search a mon and scroll to its threat board. <b>' + mark('skull') + ' Tier 1</b> hard-counters you (type advantage + fast shield pressure). <b>' + mark('rock') + ' Tier 2</b> grinds you out — <i>no type advantage needed</i>. <b>' + mark('dice') + ' Tier 3</b> looks scary but has no engine behind it.' ,
+    { selector:'.nightmare-card, #result', title:'😱 Worst Nightmares — ranked by danger', act: ()=>actPulse('.nightmare-card'),
+      text:'Search a mon and scroll to its threat board: the <b>15 most dangerous</b>, deadliest first, five to a row. Each card\'s tag says <b>how</b> it beats you: <b>' + mark('skull') + ' Hard counter</b> (type advantage + fast shield pressure), <b>' + mark('rock') + ' Grinder</b> (outlasts you, <i>no type advantage needed</i>), or <b>' + mark('dice') + ' Coincidental</b> (looks scary, no engine behind it).' ,
       act(){ const c=document.querySelector('.nightmare-card'); if(!c) return;
         c.classList.remove('tour-pulse'); void c.offsetWidth; c.classList.add('tour-pulse');
         setTimeout(()=>c.classList.remove('tour-pulse'), 2200); },
@@ -2878,7 +2913,7 @@ function loadData(){
     setTimeout(()=> el.classList.remove('tour-pulse'), 1900);
   }
   function actTapTipDemo(){
-    const stat = document.querySelector('.nightmare-card [title]');
+    const stat = document.querySelector('.nightmare-card .nm-stats [title]') || document.querySelector('.nightmare-card [title]');   // v81: a STAT, as the caption promises (the how tag now comes first)
     if(!stat) return;
     const tip = document.createElement('div');
     tip.className = 'tap-tip';

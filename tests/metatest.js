@@ -33,11 +33,15 @@ for(const [lg,key] of [['Great League','1500'],['Ultra League','2500']]){
 
 // 5. Known-good engine answers survive real rankings
 const azu = board('azumarill','Great League');
-t('Azu GL: all three tiers', [1,2,3].every(x=>azu.some(n=>n.tier===x)));
+/* v81 (Marth, Nov 27: "Rank by danger, then split"): the display board is cut by DANGER, so it no longer promises a
+   card from every tier; the engine's three tiers are held on the coach's own call (limit 9), which still files by tier. */
+t('Azu GL: the coach\'s board (limit 9) still holds all three tiers', [1,2,3].every(x=>board('azumarill','Great League',9).some(n=>n.tier===x)));
+t('Azu GL: the display board is ranked by danger, fifteen deep',
+  azu.length === 15 && azu.every((n,i)=>!i || azu[i-1].threat >= n.threat), azu.map(n=>n.threat.toFixed(2)).join(','));
 t('Azu GL: Toxapex + Lanturn still grinders (v25/v38)',
   ['toxapex','lanturn'].every(id=>azu.some(n=>n.c.speciesId===id&&n.tier===2)),
   azu.filter(n=>n.tier===2).map(n=>n.c.speciesName).join(','));
-t('Medicham GL: three tiers', [1,2,3].every(x=>board('medicham','Great League').some(n=>n.tier===x)));
+t('Medicham GL: three tiers (the coach\'s limit-9 board)', [1,2,3].every(x=>board('medicham','Great League',9).some(n=>n.tier===x)));
 
 // 6. Cap-crushed legendaries still excluded from GL (v60 behavior preserved)
 const LEG=/zacian|zamazenta|mewtwo|dialga|giratina|kyogre|groudon|rayquaza/;

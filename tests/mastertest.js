@@ -265,8 +265,12 @@ console.log('\n--- and the page does not call it a rank ---');
   t('it says in plain words that no rating exists', /no rating exists/i.test(block));
   t('and that they are not ranked against the tiers above', /not ranked against the tiers/i.test(block));
   t('and that the order is not strength', /not ordered by strength/i.test(block));
-  /* CONTROL — the tiers above must still say what they always said. */
-  t('CONTROL: the tiered part of the same board still badges Tier 1', /Tier 1/.test(html));
+  /* CONTROL — the ranked part above must still say what it says. v81 (Marth, Nov 27: "Rank by danger, then split"):
+     its cards carry a how tag in the tier's colour (nm-how t1/t2/t3) where it once carried a Tier N badge, so the
+     control asks for that; the unrated block must carry neither. */
+  t('CONTROL: the ranked part of the same board still tags its cards with a how (nm-how t1/t2/t3)',
+    /class="nm-how t[123]"/.test(html.slice(0, at < 0 ? html.length : at)));
+  t('and the unrated block carries no how tag', !/nm-how/.test(block));
 }
 
 console.log('\n' + (fail ? '❌ ' + fail + ' failed, ' + pass + ' passed'
