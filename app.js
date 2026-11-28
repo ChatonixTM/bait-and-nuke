@@ -1457,15 +1457,17 @@ function findNightmares(mon, limit){
     // fill meant a mon with 9+ hard counters showed a Tier-1-only board —
     // grinders and coincidentals existed in the data but never rendered.
     // The board promises three tiers; now it delivers them when they exist.
+    /* v80 (Marth, Nov 27, on Kyurem (Black)): "I think we should revise how many poke we include for each section. Maybe do 4-5". The board now shows FIVE per tier: Kingambit is Kyurem (Black)'s #5 hard counter in Master and Ultra and was cut by the old three. The coach's own calls (limit 9) keep three, so its answers do not change shape. */
+    const PER_TIER = limit ? 3 : 5, TOTAL = PER_TIER * 3;
     const perTier = {1:0, 2:0, 3:0};
     for(const k of scored){
       const base = dedupKey(k);
       if(seen.has(base)) continue;
-      if(perTier[k.tier] >= 3) continue;
+      if(perTier[k.tier] >= PER_TIER) continue;
       seen.add(base);
       perTier[k.tier]++;
       out.push(k);
-      if(out.length >= 9) break;
+      if(out.length >= TOTAL) break;
     }
   } else {
     // DEEP MODE (scorer asks for 60): unchanged — raw threat order matters here.
@@ -1523,7 +1525,7 @@ function nightmareBoardHTML(nightmares, monName, hintText){
   if((!nightmares || !nightmares.length) && !unratedEarly.length) return '';
   let html = `<div class="section-label" style="margin-top:16px;">😱 Worst nightmares — who preys on ${monName}</div>`;
   for(const t of [1,2,3]){
-    const group = nightmares.filter(n => n.tier === t).slice(0,3);
+    const group = nightmares.filter(n => n.tier === t).slice(0,5);   // v80: five per tier (Marth, Nov 27)
     if(!group.length) continue;
     const meta = NM_TIERS[t];
     html += `
