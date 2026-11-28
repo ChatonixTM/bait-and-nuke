@@ -3042,7 +3042,91 @@ body::before{ content:''; position:fixed; inset:0; z-index:-1; pointer-events:no
   background-image:var(--bubbles, none); background-size:600px 900px; opacity:.75; }
 
 .profile-overlay.show .profile-sheet{ transform:none; }
-.vip-overlay.show .vip-panel{ transform:none; }/* U3 S4 — REDUCE MOTION, EVERYWHERE (Oct 3). With the phone's "reduce motion" on, nothing moves: every transition and
+.vip-overlay.show .vip-panel{ transform:none; }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   v81 — THE REWORK (Nov 28 2026; Marth, Nov 24: "like the prodigy of a master / opposite of predecessor").
+   Pieces A (the lane) and C (the house tokens) live where their rules always lived, rewritten in place; what
+   follows is new ground: the danger-ranked board, the sprite frame (D), the cup banner that fits (B), the safe
+   areas (E), and the ? stepping out while a sheet holds the page. Placed before the reduce-motion block, which
+   stays last; every transition here rides --beat, which that block collapses.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── the ? steps out while anything holds the page (body.tabs-open is the app's own refcounted lock: the profile
+   sheet, the vault, help, the nightmare tabs, the Secret Dex, Sprocket). Each of them covers it now that .wrap
+   is closed; this keeps it from glowing through a scrim beside their ✕. ── */
+body.tabs-open .help-fab{ opacity:0; pointer-events:none; }
+
+/* ── E · safe areas: with viewport-fit=cover the page reaches under the notch and the home bar, so the page itself
+   steps clear (the tab bar already pads the home bar; the lane, the ? and the sheets pad themselves above). ── */
+body{ padding-top:calc(28px + var(--safe-t)); padding-left:calc(20px + var(--safe-l)); padding-right:calc(20px + var(--safe-r)); }
+@media (max-width:680px){
+  body{ padding-top:calc(22px + var(--safe-t)); padding-left:calc(14px + var(--safe-l)); padding-right:calc(14px + var(--safe-r)); }
+}
+.tab-bar{ padding-left:var(--safe-l); padding-right:var(--safe-r); }
+.update-banner{ top:var(--safe-t); }
+#minimizedTabsPill{ right:calc(16px + var(--safe-r)); }
+
+/* ── B · the cup banner fits any width. Its text column could not shrink (a flex item's floor is its widest
+   unbreakable piece: the cup picker sized itself to its longest option), so at 390 the column ran to 459px, past
+   the banner and the screen; and the ▴ sat on the cup's name. Now the column may shrink, the picker fills its
+   column, the ▴ has its own corner, and the tucked line wraps instead of cutting the cup's name off. ── */
+.cup-banner:not(.collapsed) > div{ flex:1 1 320px; min-width:0; padding-right:calc(var(--tap) - 8px); }
+.cup-banner .cup-picker{ width:100%; min-width:0; }
+.cup-banner-text, .cup-banner-sub, .cup-banner-note{ overflow-wrap:anywhere; }
+.cup-min-btn{ top:2px; right:2px; border-radius:var(--r-sm); }
+.cup-thin{ min-width:0; text-align:left; }
+.cup-thin-text{ white-space:normal; overflow:visible; text-overflow:clip; min-width:0; flex:1 1 auto; line-height:1.45; }
+
+/* ── D · one frame for every face (spriteImg wraps each picture in .sprite-frame at the size asked for). ── */
+.sprite-frame{ display:inline-flex; align-items:center; justify-content:center; flex:0 0 auto; vertical-align:middle;
+  width:var(--sf, 32px); height:var(--sf, 32px); overflow:hidden; border-radius:var(--r-sm); }
+.sprite-frame .sprite{ width:100%; height:100%; margin:0; object-fit:contain; }
+.sprite-frame.sf-canvas .sprite{ transform:scale(1.2); }   /* a 96px canvas: only its empty margin is cut */
+.nm-name .sprite-frame, .slot-name .sprite-frame, .sugg-name .sprite-frame{
+  background:radial-gradient(circle at 50% 58%, rgba(var(--glow-rgb),.16), transparent 70%); }
+
+/* ── 1 · the nightmare board, ranked by danger then split (Marth's pick, Nov 27) ── */
+.nm-board-note{ font-size:11px; line-height:1.5; color:var(--text-dim); margin:var(--s-1) 0 var(--s-1); max-width:62ch; }
+.nm-board-note b{ color:var(--text); }
+.nm-sec .nm-tier-head{ margin-bottom:var(--s-2); }
+.nm-top{ display:flex; align-items:center; justify-content:space-between; gap:var(--s-2); margin-bottom:var(--s-2); }
+.nm-rank{ font-family:var(--mono); font-size:11px; font-weight:700; letter-spacing:.02em; color:var(--text-dim); }
+.nightmare-card.t1 .nm-rank{ color:#e0484d; }
+.nightmare-card.t2 .nm-rank{ color:#d69a00; }
+.nightmare-card.t3 .nm-rank{ color:var(--signal); }
+.nightmare-card.t3{ border-color:rgba(var(--glow-rgb),.22); }
+/* the how: the tier's own badge colours, so a Grinder reads amber wherever it ranks */
+.nm-how{ display:inline-flex; align-items:center; gap:4px; padding:2px 8px; border-radius:var(--r-pill); border:1px solid transparent;
+  font-family:var(--mono); font-size:9.5px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; white-space:nowrap; }
+.nm-how.t1{ background:rgba(224,72,77,.16); color:#e0484d; border-color:rgba(224,72,77,.4); }
+.nm-how.t2{ background:rgba(214,154,0,.16); color:#d69a00; border-color:rgba(214,154,0,.4); }
+.nm-how.t3{ background:rgba(var(--glow-rgb),.12); color:var(--signal); border-color:var(--signal-dim); }
+.nm-name{ gap:var(--s-2); }
+.nm-name-text{ min-width:0; line-height:1.25; }
+
+/* ── C · the small sheets the in-place pass did not reach, on the same tokens ── */
+.tap-tip{ border-radius:var(--r-sm); box-shadow:var(--sh-card); }
+.tour-caption{ border-radius:var(--r-md); box-shadow:var(--sh-sheet); }
+
+/* ── h · the "Auto-selected for best PvP value" note had NO rule of its own, so it drew at the page's base size
+   (16.8px on a phone) under 13px lines: the biggest text in the card was its footnote (Marth's iPhone, Nov 28).
+   Now it reads as the footnote it is. And the page asks phones not to inflate text on their own. ── */
+html{ -webkit-text-size-adjust:100%; text-size-adjust:100%; }
+.loadout-auto{ font-size:11.5px; line-height:1.55; color:var(--text-dim); margin-top:var(--s-2); padding-top:var(--s-2); border-top:1px dashed var(--edge); }
+
+/* ── i · a nightmare row came to rest wherever the thumb let go, often halfway through a card ("etagross"). It now
+   settles on a whole card, the way a polished carousel does; nothing changes for a row that does not scroll. ── */
+.nightmare-row{ scroll-snap-type:x mandatory; scroll-padding-inline:2px; }
+.nightmare-row > .nightmare-card{ scroll-snap-align:start; }
+
+/* ── j · the Command Deck's "more" sign sat in a 44px fade that chopped the add bar's end square, jammed against the
+   screen edge. Now the fade is long and soft and the sign is a small round chip clear of the edge (both still leave
+   the moment the deck is scrolled to its end, as before). ── */
+.deck-wrap::after{ width:64px; background:linear-gradient(to right, transparent, var(--surface-page) 72%); }
+.deck-chevron{ right:10px; width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+  background:var(--surface-sheet); border:1px solid var(--edge-accent); box-shadow:var(--sh-card); font-size:15px; line-height:1; }
+/* U3 S4 — REDUCE MOTION, EVERYWHERE (Oct 3). With the phone's "reduce motion" on, nothing moves: every transition and
    animation, pseudo-elements included, collapses to .01ms (not 0, so animationend handlers in app.js still fire),
    loops run once, and scrolling jumps. Kept last, so no later rule can undo it. */
 @media (prefers-reduced-motion: reduce){
