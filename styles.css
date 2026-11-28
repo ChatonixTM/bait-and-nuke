@@ -1639,25 +1639,35 @@
     background:rgba(var(--glow-rgb),0.10);color:var(--signal);font-family:var(--mono);
     font-size:11px;font-weight:700;cursor:pointer;}
   /* v49: THE SECRET DEX 🥚 — type the word, enter the archive. */
-  #secretDex{display:none;position:fixed;inset:0;z-index:1400;background:rgba(13,10,8,.97);
-    overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:18px 14px 40px;}
+  /* ⚠ v81 (g) — THE LINE UNDER THE TITLE WAS HALF HIDDEN. The v73 pin below used negative margins to span this
+     overlay's 18px top padding, but a sticky element sticks inside its scroller's PADDING box: at scroll 0 the head
+     was pushed 18px down from where it sat and covered the top of the line beneath it (measured: line at 78px, head
+     to 88px). Now the overlay has no top padding to span: the head carries its own (and the notch), sits exactly
+     where it sticks, and nothing slides under it until you scroll. */
+  #secretDex{display:none;position:fixed;inset:0;z-index:1400;background:rgb(13,10,8);
+    overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+    padding:0 calc(14px + var(--safe-r)) calc(40px + var(--safe-b)) calc(14px + var(--safe-l));}
   #secretDex.show{display:block;}
   /* v73: pin the header so the ✕ stays reachable top-right no matter how far you
      scroll (was riding away — a long scroll back up from Dragapult to exit). Pure
-     CSS sticky, no JS coords. Negative margins span the overlay's padding for a
-     flush, opaque bar; z-index keeps it above the grid. */
-  .sdex-head{display:flex;align-items:center;justify-content:space-between;
-    position:sticky;top:0;z-index:5;margin:-18px -14px 8px;padding:16px 14px 10px;
-    background:rgba(13,10,8,.97);}
+     CSS sticky, no JS coords. Negative side margins span the overlay's side padding
+     for a flush, opaque bar; z-index keeps it above the grid. */
+  .sdex-head{display:flex;align-items:center;justify-content:space-between;gap:var(--s-3);
+    position:sticky;top:0;z-index:5;
+    margin:0 calc(-14px - var(--safe-r)) var(--s-2) calc(-14px - var(--safe-l));
+    padding:calc(var(--safe-t) + var(--s-3)) calc(14px + var(--safe-r)) var(--s-3) calc(14px + var(--safe-l));
+    background:rgb(13,10,8);border-bottom:1px solid rgba(255,255,255,.06);}
   .sdex-title{font-family:var(--mono);font-weight:700;font-size:16px;color:var(--signal);letter-spacing:.06em;}
-  .sdex-close{background:none;border:1px solid var(--signal-dim);border-radius:50%;width:34px;height:34px;
-    color:var(--text);font-size:16px;cursor:pointer;flex:0 0 auto;}
-  .sdex-sub{font-size:11.5px;color:var(--text-dim);margin-bottom:14px;}
+  /* v81 (f): 34x34 drawn, stretched to 34x44 by the house's 44px button floor: an oval. Now a true 44x44 key. */
+  .sdex-close{background:none;border:1px solid var(--signal-dim);border-radius:50%;width:var(--tap);height:var(--tap);
+    color:var(--text);font-size:18px;cursor:pointer;flex:0 0 auto;padding:0;display:inline-flex;align-items:center;justify-content:center;}
+  .sdex-sub{font-size:11.5px;line-height:1.5;color:var(--text-dim);margin:var(--s-1) 0 14px;}
   .sdex-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:9px;}
-  .sdex-cell{background:rgba(255,255,255,.03);border:1px solid var(--signal-dim);border-radius:10px;
-    padding:7px;text-align:center;cursor:pointer;}
+  .sdex-cell{background:rgba(255,255,255,.03);border:1px solid var(--signal-dim);border-radius:var(--r-sm);
+    padding:7px;text-align:center;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;}
   .sdex-cell img{width:60px;height:60px;image-rendering:pixelated;}
-  .sdex-cell div{font-size:9.5px;color:var(--text-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  /* v81 (g): a long name ("#29 Nidoran Female", "#1007 Koraidon") wraps to a second line instead of being cut */
+  .sdex-cell div{font-size:9.5px;line-height:1.3;color:var(--text-dim);overflow-wrap:anywhere;}
   #sdexBig{display:none;position:fixed;inset:0;z-index:1401;background:rgba(0,0,0,.88);
     align-items:center;justify-content:center;flex-direction:column;gap:10px;}
   #sdexBig.show{display:flex;}

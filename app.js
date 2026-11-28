@@ -5169,7 +5169,7 @@ function openSecretDex(){
       return `<div class="sdex-cell" data-d="${d}" data-n="${escName(n)}"><img loading="lazy" src="${src}" alt="" data-static="${staticSrc}" onerror="if(this.src!==this.dataset.static){this.src=this.dataset.static;}else{this.remove();}"><div>#${d} ${escName(n)}</div></div>`;
     }).join('');
     dex.innerHTML = `<div class="sdex-head"><span class="sdex-title">THE SECRET DEX</span><button class="sdex-close" aria-label="Close">×</button></div>
-      <div class="sdex-sub">${seen.size} mons · tap a face for the big artwork · you found this. — for Shadow &amp; Rouge</div>
+      <div class="sdex-sub">${seen.size} mons · tap a face for the big artwork · you found this. — for Marth &amp; Rouge</div>
       <div class="sdex-grid">${cells}</div><div id="sdexBig"><img id="sdexBigImg" alt=""><span id="sdexBigName"></span></div>`;
     document.body.appendChild(dex);
     dex.querySelector('.sdex-close').addEventListener('click', closeSecretDex);
